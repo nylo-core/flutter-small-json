@@ -3,9 +3,9 @@ description: >-
   Transparently decode SmallJson-encoded API responses with a drop-in Dio
   interceptor. Pairs with the nylo/smalljson Laravel package.
 version: 1.0.0
-homepage: https://github.com/nylo-core/smalljson-flutter
-repository: https://github.com/nylo-core/smalljson-flutter
-issue_tracker: https://github.com/nylo-core/smalljson-flutter/issues
+homepage: https://github.com/nylo-core/flutter-small-json
+repository: https://github.com/nylo-core/flutter-small-json
+issue_tracker: https://github.com/nylo-core/flutter-small-json/issues
 
 environment:
   sdk: ^3.0.0
