@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.1 — 2026-07-15
+
+- Fixed a broken link in the README pointing to the companion
+  `nylo/smalljson` Laravel package repository.
+
 ## 1.0.0 — 2026-07-13
 
 Initial release.

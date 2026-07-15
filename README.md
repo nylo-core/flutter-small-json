@@ -3,7 +3,7 @@
 Transparently decode SmallJson-encoded API responses with a drop-in
 [Dio](https://pub.dev/packages/dio) interceptor.
 
-Pairs with the [`nylo/smalljson`](https://github.com/nylo-core/smalljson) Laravel package:
+Pairs with the [`nylo/smalljson`](https://github.com/nylo-core/laravel-small-json) Laravel package:
 the server shrinks JSON responses with a compact structural encoding (plus optional
 deflate), and `SmallJsonInterceptor` restores the original JSON before your app sees it.
 Your models, decoders and error handling don't change at all.
