@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.2 — 2026-08-02
+
+- Raised the minimum `dio` constraint to `^5.11.0`.
+- Updated dev dependencies: `lints` to `^6.1.0`, `test` to `^1.31.2`.
+
 ## 1.0.1 — 2026-07-15
 
 - Fixed a broken link in the README pointing to the companion
