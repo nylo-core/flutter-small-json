@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.3 — 2026-09-07
+
+- Raised the minimum `dio` constraint to `^5.11.1`.
+- Updated dev dependency `test` to `^1.32.0`.
+
 ## 1.0.2 — 2026-08-02
 
 - Raised the minimum `dio` constraint to `^5.11.0`.
