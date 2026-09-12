@@ -46,10 +46,10 @@ void main() {
 
   test('deflate engages on large payloads and wins', () {
     const eager = SmallJsonCodec(deflateMinBytes: 0);
-    final data = users();
+    final List<Map<String, Object?>> data = users();
 
-    final packedOnly = eager.encode(data, modes: 'p');
-    final deflated = eager.encode(data, modes: 'pz');
+    final String packedOnly = eager.encode(data, modes: 'p');
+    final String deflated = eager.encode(data, modes: 'pz');
 
     expect(deflated, contains('"m":"z"'));
     expect(deflated.length, lessThan(packedOnly.length));
@@ -75,11 +75,11 @@ void main() {
   });
 
   test('decode accepts maps, strings and bytes', () {
-    final envelope = codec.encode({
+    final String envelope = codec.encode({
       'a': 1,
       'b': [1, 2]
     });
-    final expected = {
+    final expected = <String, Object?>{
       'a': 1,
       'b': [1, 2]
     };
@@ -90,7 +90,7 @@ void main() {
   });
 
   test('round trips preserve structure exactly', () {
-    final data = {
+    final data = <String, Object?>{
       'users': users(10),
       'meta': {'total': 10, 'ratio': 0.5, 'next': null},
       'flags': [true, false],
@@ -98,7 +98,7 @@ void main() {
       'empty': <String, Object?>{},
     };
 
-    final decoded = codec.decode(codec.encode(data));
+    final Object? decoded = codec.decode(codec.encode(data));
 
     expect(deepEquals(decoded, jsonDecode(jsonEncode(data))), isTrue);
   });
@@ -128,7 +128,8 @@ void main() {
   });
 
   test('deflate streams that inflate to invalid utf-8 are rejected', () {
-    final garbage = ZLibEncoder(raw: true).convert(<int>[0xff, 0xfe, 0x01]);
+    final List<int> garbage =
+        ZLibEncoder(raw: true).convert(<int>[0xff, 0xfe, 0x01]);
     final envelope = '{"_sj":1,"m":"z","d":"${base64.encode(garbage)}"}';
 
     expect(

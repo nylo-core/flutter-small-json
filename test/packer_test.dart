@@ -41,14 +41,14 @@ void main() {
     documents.forEach((name, json) {
       test(name, () {
         final value = jsonDecode(json) as Object?;
-        final packed = packer.pack(value);
+        final PackedDocument packed = packer.pack(value);
 
         // The packed form must itself survive JSON transport unchanged.
         final transported =
             jsonDecode(jsonEncode({'k': packed.keys, 'b': packed.body}))
                 as Map<String, Object?>;
 
-        final decoded =
+        final Object? decoded =
             packer.unpack(transported['b'], transported['k']! as List);
 
         expect(deepEquals(decoded, value), isTrue,
@@ -58,7 +58,7 @@ void main() {
   });
 
   test('uniform collections pack to tables', () {
-    final packed = packer
+    final PackedDocument packed = packer
         .pack(jsonDecode('[{"id":1,"name":"Ada"},{"id":2,"name":"Grace"}]'));
 
     expect(packed.keys, ['id', 'name']);
@@ -73,26 +73,27 @@ void main() {
   });
 
   test('key order mismatch falls back to a plain list', () {
-    final packed = packer.pack(jsonDecode('[{"a":1,"b":2},{"b":3,"a":4}]'));
+    final PackedDocument packed =
+        packer.pack(jsonDecode('[{"a":1,"b":2},{"b":3,"a":4}]'));
 
     expect((packed.body! as List).first, SmallJsonPacker.tagList);
   });
 
   test('single element arrays are not tables', () {
-    final packed = packer.pack(jsonDecode('[{"a":1}]'));
+    final PackedDocument packed = packer.pack(jsonDecode('[{"a":1}]'));
 
     expect((packed.body! as List).first, SmallJsonPacker.tagList);
   });
 
   test('keys are deduplicated across depths', () {
-    final packed =
+    final PackedDocument packed =
         packer.pack(jsonDecode('{"id":1,"child":{"id":2,"child":{"id":3}}}'));
 
     expect(packed.keys, ['id', 'child']);
   });
 
   test('empty object and empty array stay distinct', () {
-    final packed = packer.pack(jsonDecode('{"o":{},"a":[]}'));
+    final PackedDocument packed = packer.pack(jsonDecode('{"o":{},"a":[]}'));
     final decoded = packer.unpack(packed.body, packed.keys) as Map;
 
     expect(decoded['o'], isA<Map<String, Object?>>());
@@ -100,7 +101,8 @@ void main() {
   });
 
   test('object key order is preserved', () {
-    final packed = packer.pack(jsonDecode('{"z":1,"a":2,"m":3}'));
+    final PackedDocument packed =
+        packer.pack(jsonDecode('{"z":1,"a":2,"m":3}'));
     final decoded = packer.unpack(packed.body, packed.keys) as Map;
 
     expect(decoded.keys.toList(), ['z', 'a', 'm']);

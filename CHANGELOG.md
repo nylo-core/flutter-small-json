@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.4 — 2026-09-12
+
+- Added the `vibe_check` dev dependency (`^1.0.1`) and switched static analysis
+  to its Nylo rule set (`package:vibe_check/nylo.yaml`) with the analyzer
+  plugin enabled.
+- Added explicit type annotations to local variables across the library,
+  tests, example and tooling. No behaviour or public API changes.
+
 ## 1.0.3 — 2026-09-07
 
 - Raised the minimum `dio` constraint to `^5.11.1`.

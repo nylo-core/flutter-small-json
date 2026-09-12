@@ -42,7 +42,7 @@ void main() {
   }
 
   test('advertises support on requests', () async {
-    final (dio, adapter) =
+    final (Dio dio, FakeAdapter adapter) =
         makeDio((options) => body('{"ok":true}', 200, 'application/json'));
 
     await dio.get<Object?>('https://api.test/ping');
@@ -52,7 +52,7 @@ void main() {
   });
 
   test('does not override an explicit header', () async {
-    final (dio, adapter) =
+    final (Dio dio, FakeAdapter adapter) =
         makeDio((options) => body('{"ok":true}', 200, 'application/json'));
 
     await dio.get<Object?>('https://api.test/ping',
@@ -60,7 +60,7 @@ void main() {
 
     // Dio's header map is case-insensitive; the user's value must survive.
     expect(adapter.lastOptions!.headers['x-small-json'], 'p');
-    final values = adapter.lastOptions!.headers.entries
+    final List<Object?> values = adapter.lastOptions!.headers.entries
         .where((e) => e.key.toLowerCase() == 'x-small-json')
         .map((e) => e.value)
         .toList();
@@ -68,7 +68,7 @@ void main() {
   });
 
   test('advertise can be turned off', () async {
-    final (dio, adapter) = makeDio(
+    final (Dio dio, FakeAdapter adapter) = makeDio(
         (options) => body('{"ok":true}', 200, 'application/json'),
         interceptor: SmallJsonInterceptor(advertise: false));
 
@@ -78,11 +78,12 @@ void main() {
   });
 
   test('decodes packed responses and rewrites the content type', () async {
-    final data = users(10);
-    final (dio, _) = makeDio((options) =>
+    final List<Map<String, Object?>> data = users(10);
+    final (Dio dio, _) = makeDio((options) =>
         body(codec.encode(data, modes: 'p'), 200, SmallJsonCodec.contentType));
 
-    final response = await dio.get<Object?>('https://api.test/users');
+    final Response<Object?> response =
+        await dio.get<Object?>('https://api.test/users');
 
     expect(deepEquals(response.data, jsonDecode(jsonEncode(data))), isTrue);
     expect(response.headers.value(Headers.contentTypeHeader),
@@ -90,53 +91,57 @@ void main() {
   });
 
   test('decodes deflated responses', () async {
-    final data = users(30);
-    final (dio, _) = makeDio((options) =>
+    final List<Map<String, Object?>> data = users(30);
+    final (Dio dio, _) = makeDio((options) =>
         body(codec.encode(data, modes: 'pz'), 200, SmallJsonCodec.contentType));
 
-    final response = await dio.get<Object?>('https://api.test/users');
+    final Response<Object?> response =
+        await dio.get<Object?>('https://api.test/users');
 
     expect(deepEquals(response.data, jsonDecode(jsonEncode(data))), isTrue);
   });
 
   test('content type can be preserved', () async {
-    final (dio, _) = makeDio(
+    final (Dio dio, _) = makeDio(
         (options) =>
             body(codec.encode({'a': 1}), 200, SmallJsonCodec.contentType),
         interceptor: SmallJsonInterceptor(rewriteContentType: false));
 
-    final response = await dio.get<Object?>('https://api.test/thing');
+    final Response<Object?> response =
+        await dio.get<Object?>('https://api.test/thing');
 
     expect(response.headers.value(Headers.contentTypeHeader),
         SmallJsonCodec.contentType);
   });
 
   test('plain json responses pass through untouched', () async {
-    final (dio, _) =
+    final (Dio dio, _) =
         makeDio((options) => body('{"plain":true}', 200, 'application/json'));
 
-    final response = await dio.get<Object?>('https://api.test/plain');
+    final Response<Object?> response =
+        await dio.get<Object?>('https://api.test/plain');
 
     expect(deepEquals(response.data, {'plain': true}), isTrue);
   });
 
   test('non-json responses pass through untouched', () async {
-    final (dio, _) =
+    final (Dio dio, _) =
         makeDio((options) => body('<h1>hi</h1>', 200, 'text/html'));
 
-    final response = await dio.get<Object?>('https://api.test/page');
+    final Response<Object?> response =
+        await dio.get<Object?>('https://api.test/page');
 
     expect(response.data, '<h1>hi</h1>');
   });
 
   test('error responses are decoded too', () async {
-    final errorBody = {
+    final errorBody = <String, Object?>{
       'message': 'Invalid.',
       'errors': {
         'name': ['The name field is required.'],
       },
     };
-    final (dio, _) = makeDio((options) =>
+    final (Dio dio, _) = makeDio((options) =>
         body(codec.encode(errorBody), 422, SmallJsonCodec.contentType));
 
     try {
@@ -149,7 +154,7 @@ void main() {
   });
 
   test('corrupt envelopes surface as DioExceptions', () async {
-    final (dio, _) = makeDio((options) => body(
+    final (Dio dio, _) = makeDio((options) => body(
         '{"_sj":1,"m":"p","k":[],"b":[9]}', 200, SmallJsonCodec.contentType));
 
     try {
@@ -162,22 +167,24 @@ void main() {
   });
 
   test('byte responses are left alone', () async {
-    final envelope = codec.encode({'a': 1});
-    final (dio, _) =
+    final String envelope = codec.encode({'a': 1});
+    final (Dio dio, _) =
         makeDio((options) => body(envelope, 200, SmallJsonCodec.contentType));
 
-    final response = await dio.get<List<int>>('https://api.test/raw',
+    final Response<List<int>> response = await dio.get<List<int>>(
+        'https://api.test/raw',
         options: Options(responseType: ResponseType.bytes));
 
     expect(utf8.decode(response.data!), envelope);
   });
 
   test('plain text response type still decodes', () async {
-    final data = {'a': 1, 'b': 'two'};
-    final (dio, _) = makeDio(
+    final data = <String, Object?>{'a': 1, 'b': 'two'};
+    final (Dio dio, _) = makeDio(
         (options) => body(codec.encode(data), 200, SmallJsonCodec.contentType));
 
-    final response = await dio.get<Object?>('https://api.test/thing',
+    final Response<Object?> response = await dio.get<Object?>(
+        'https://api.test/thing',
         options: Options(responseType: ResponseType.plain));
 
     expect(deepEquals(response.data, data), isTrue);

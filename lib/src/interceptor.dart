@@ -80,10 +80,11 @@ class SmallJsonInterceptor extends Interceptor {
 
   @override
   void onError(DioException err, ErrorInterceptorHandler handler) {
-    final response = err.response;
+    final Response<dynamic>? response = err.response;
     if (response != null && _isSmallJson(response)) {
       try {
         _decodeInto(response);
+        // ignore: vibe_check/swallowed_exception
       } on SmallJsonException {
         // The request already failed; surface the original error untouched.
       }
@@ -92,13 +93,13 @@ class SmallJsonInterceptor extends Interceptor {
   }
 
   bool _hasRequestHeader(RequestOptions options) {
-    final needle = requestHeader.toLowerCase();
+    final String needle = requestHeader.toLowerCase();
     return options.headers.keys
         .any((String key) => key.toLowerCase() == needle);
   }
 
   bool _isSmallJson(Response<dynamic> response) {
-    final responseType = response.requestOptions.responseType;
+    final ResponseType responseType = response.requestOptions.responseType;
     if (responseType == ResponseType.bytes ||
         responseType == ResponseType.stream) {
       return false; // The caller asked for raw data — leave it alone.
@@ -106,11 +107,12 @@ class SmallJsonInterceptor extends Interceptor {
     if (response.data == null) {
       return false;
     }
-    final contentType = response.headers.value(Headers.contentTypeHeader);
+    final String? contentType =
+        response.headers.value(Headers.contentTypeHeader);
     if (contentType == null) {
       return false;
     }
-    final mime = contentType.split(';').first.trim().toLowerCase();
+    final String mime = contentType.split(';').first.trim().toLowerCase();
     return mime == SmallJsonCodec.contentType;
   }
 

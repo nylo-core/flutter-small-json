@@ -23,7 +23,7 @@ class SmallJsonPacker {
   PackedDocument pack(Object? value) {
     final keys = <String>[];
     final indexByKey = <String, int>{};
-    final body = _packNode(value, keys, indexByKey);
+    final Object? body = _packNode(value, keys, indexByKey);
     return PackedDocument(keys, body);
   }
 
@@ -51,13 +51,13 @@ class SmallJsonPacker {
       return node;
     }
     if (value is List) {
-      final tableKeys = _tableKeys(value);
+      final List<String>? tableKeys = _tableKeys(value);
       if (tableKeys != null) {
         final node = <Object?>[
           tagTable,
           [for (final key in tableKeys) _keyRef(key, keys, indexByKey)],
         ];
-        for (final row in value) {
+        for (final Object? row in value) {
           node.add(<Object?>[
             for (final Object? item in (row as Map).values)
               _packNode(item, keys, indexByKey),
@@ -115,11 +115,11 @@ class SmallJsonPacker {
   }
 
   int _keyRef(String key, List<String> keys, Map<String, int> indexByKey) {
-    final existing = indexByKey[key];
+    final int? existing = indexByKey[key];
     if (existing != null) {
       return existing;
     }
-    final index = keys.length;
+    final int index = keys.length;
     keys.add(key);
     indexByKey[key] = index;
     return index;
@@ -133,7 +133,7 @@ class SmallJsonPacker {
     if (node is! List) {
       return node;
     }
-    final tag = node.isEmpty ? null : node[0];
+    final Object? tag = node.isEmpty ? null : node[0];
     if (tag is int) {
       switch (tag) {
         case tagObject:
@@ -166,15 +166,15 @@ class SmallJsonPacker {
 
   List<Map<String, Object?>> _unpackTable(
       List<Object?> node, List<String> keys) {
-    final refs = node.length > 1 ? node[1] : null;
+    final Object? refs = node.length > 1 ? node[1] : null;
     if (refs is! List) {
       throw const SmallJsonFormatException(
           'A packed collection must list its keys first.');
     }
-    final names = [for (final Object? ref in refs) _keyAt(ref, keys)];
+    final names = <String>[for (final Object? ref in refs) _keyAt(ref, keys)];
     final rows = <Map<String, Object?>>[];
     for (var i = 2; i < node.length; i++) {
-      final row = node[i];
+      final Object? row = node[i];
       if (row is! List || row.length != names.length) {
         throw const SmallJsonFormatException(
             'A packed collection row must match its key list.');

@@ -15,7 +15,7 @@ void main() {
   });
 
   test('packed envelopes decode on web', () {
-    final decoded = codec.decode(
+    final Object? decoded = codec.decode(
         '{"_sj":1,"m":"p","k":["id","name"],"b":[2,[0,1],[1,"Ada"],[2,"Grace"]]}');
 
     expect(decoded, [
@@ -32,7 +32,7 @@ void main() {
   });
 
   test('encode silently falls back to packed mode on web', () {
-    final envelope = codec.encode({'a': 1}, modes: 'pz');
+    final String envelope = codec.encode({'a': 1}, modes: 'pz');
 
     expect(envelope, contains('"m":"p"'));
   });

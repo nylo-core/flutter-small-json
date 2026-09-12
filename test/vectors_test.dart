@@ -19,7 +19,7 @@ void main() {
   const codec = SmallJsonCodec();
 
   group('packed vectors', () {
-    for (final vector
+    for (final Map<String, dynamic> vector
         in (fixture['vectors'] as List).cast<Map<String, dynamic>>()) {
       final name = vector['name'] as String;
       final Object? data = vector['data'];
@@ -31,7 +31,7 @@ void main() {
       });
 
       test('$name re-encodes losslessly', () {
-        final encoded = codec.encode(data, modes: 'p');
+        final String encoded = codec.encode(data, modes: 'p');
         expect(deepEquals(codec.decode(encoded), data), isTrue);
 
         // Where PHP and Dart agree on JSON cosmetics (everywhere except
@@ -44,7 +44,7 @@ void main() {
   });
 
   group('deflate vectors', () {
-    for (final vector
+    for (final Map<String, dynamic> vector
         in (fixture['deflate'] as List).cast<Map<String, dynamic>>()) {
       final name = vector['name'] as String;
       final Object? data = vector['data'];

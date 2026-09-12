@@ -30,7 +30,8 @@ Future<void> main(List<String> args) async {
   var failures = 0;
   final results = <Map<String, Object?>>[];
 
-  for (final v in (gen['vectors'] as List).cast<Map<String, dynamic>>()) {
+  for (final Map<String, dynamic> v
+      in (gen['vectors'] as List).cast<Map<String, dynamic>>()) {
     final name = v['name'] as String;
     final Object? data = v['data'];
     final packed = v['packed'] as String;
@@ -42,7 +43,7 @@ Future<void> main(List<String> args) async {
       stderr.writeln('decode threw for "$name": $e');
     }
 
-    final encoded = codec.encode(data, modes: 'p');
+    final String encoded = codec.encode(data, modes: 'p');
     final encodeExact = encoded == packed;
 
     var selfOk = false;
@@ -53,7 +54,7 @@ Future<void> main(List<String> args) async {
     }
 
     // Bytes input path must agree with the string path.
-    final bytesOk = deepEquals(codec.decode(utf8.encode(packed)), data);
+    final bool bytesOk = deepEquals(codec.decode(utf8.encode(packed)), data);
 
     if (!decodeOk || !selfOk || !bytesOk) failures++;
     results.add({
@@ -68,7 +69,8 @@ Future<void> main(List<String> args) async {
   final zResults = <Map<String, Object?>>[];
   final dartZ = <Map<String, Object?>>[];
 
-  for (final v in (gen['deflate'] as List).cast<Map<String, dynamic>>()) {
+  for (final Map<String, dynamic> v
+      in (gen['deflate'] as List).cast<Map<String, dynamic>>()) {
     final name = v['name'] as String;
     final Object? data = v['data'];
     final envelope = v['envelope'] as String;
@@ -82,7 +84,7 @@ Future<void> main(List<String> args) async {
     if (!ok) failures++;
     zResults.add({'name': name, 'ok': ok});
 
-    final dartEnvelope = eager.encode(data, modes: 'pz');
+    final String dartEnvelope = eager.encode(data, modes: 'pz');
     if (!dartEnvelope.contains('"m":"z"')) {
       stderr.writeln('note: dart deflate fell back to "p" for "$name"');
     }
@@ -96,7 +98,7 @@ Future<void> main(List<String> args) async {
     'dartZ': dartZ,
   }));
 
-  final exact = results.where((r) => r['encodeExact'] == true).length;
+  final int exact = results.where((r) => r['encodeExact'] == true).length;
   stdout
     ..writeln(
         'packed vectors: ${results.length}, deflate vectors: ${zResults.length}, failures: $failures')

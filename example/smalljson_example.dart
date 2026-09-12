@@ -1,3 +1,5 @@
+// ignore_for_file: avoid_print
+
 import 'package:dio/dio.dart';
 import 'package:smalljson/smalljson.dart';
 
@@ -9,7 +11,7 @@ Future<void> main() async {
   // answers with application/vnd.smalljson+json, the body is decoded in place
   // — response.data is ordinary JSON data, exactly as if the server had sent
   // plain JSON.
-  final response = await dio.get<Object?>('/users');
+  final Response<Object?> response = await dio.get<Object?>('/users');
   print(response.data);
 
   // Manual decoding (websockets, cached blobs, …) works too:

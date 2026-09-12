@@ -39,13 +39,13 @@ class SmallJsonCodec {
   /// Accepts whatever a transport hands you: the parsed envelope map, the raw
   /// JSON string, or UTF-8 bytes.
   Object? decode(Object? payload) {
-    final envelope = _asEnvelope(payload);
+    final Map<String, Object?> envelope = _asEnvelope(payload);
     if (envelope['_sj'] != version) {
       throw const SmallJsonFormatException(
           'Payload is not a SmallJson v$version envelope.');
     }
 
-    final mode = envelope['m'];
+    final Object? mode = envelope['m'];
     final Map<String, Object?> document;
     if (mode == 'z') {
       document = _inflateDocument(envelope);
@@ -55,7 +55,7 @@ class SmallJsonCodec {
       throw const SmallJsonFormatException('Unsupported SmallJson mode.');
     }
 
-    final keys = document['k'];
+    final Object? keys = document['k'];
     if (keys is! List) {
       throw const SmallJsonFormatException(
           'The key table must be an array of strings.');
@@ -73,15 +73,15 @@ class SmallJsonCodec {
   /// The Laravel package does this server side; encoding here is useful for
   /// tests, fixtures, storage, or sending SmallJson request bodies.
   String encode(Object? data, {String? modes}) {
-    final effectiveModes = modes ?? supportedModes;
+    final String effectiveModes = modes ?? supportedModes;
     if (!effectiveModes.contains('p')) {
       throw SmallJsonEncodeException(
           'SmallJson requires mode "p"; got "$effectiveModes".');
     }
 
     final normalised = jsonDecode(jsonEncode(data)) as Object?;
-    final packed = const SmallJsonPacker().pack(normalised);
-    final envelope = jsonEncode(<String, Object?>{
+    final PackedDocument packed = const SmallJsonPacker().pack(normalised);
+    final String envelope = jsonEncode(<String, Object?>{
       '_sj': version,
       'm': 'p',
       'k': packed.keys,
@@ -91,9 +91,9 @@ class SmallJsonCodec {
     if (effectiveModes.contains('z') &&
         zlib.deflateSupported &&
         envelope.length >= deflateMinBytes) {
-      final inner = utf8.encode(
+      final List<int> inner = utf8.encode(
           jsonEncode(<String, Object?>{'k': packed.keys, 'b': packed.body}));
-      final candidate = jsonEncode(<String, Object?>{
+      final String candidate = jsonEncode(<String, Object?>{
         '_sj': version,
         'm': 'z',
         'd': base64.encode(zlib.deflateRaw(inner, deflateLevel)),
@@ -107,7 +107,7 @@ class SmallJsonCodec {
   }
 
   Map<String, Object?> _inflateDocument(Map<String, Object?> envelope) {
-    final data = envelope['d'];
+    final Object? data = envelope['d'];
     if (data is! String) {
       throw const SmallJsonFormatException(
           'The deflate envelope is missing its "d" payload.');
