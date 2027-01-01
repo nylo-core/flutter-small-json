@@ -2,7 +2,7 @@ name: smalljson
 description: >-
   Transparently decode SmallJson-encoded API responses with a drop-in Dio
   interceptor. Pairs with the nylo/smalljson Laravel package.
-version: 1.0.4
+version: 1.0.5
 homepage: https://github.com/nylo-core/flutter-small-json
 repository: https://github.com/nylo-core/flutter-small-json
 issue_tracker: https://github.com/nylo-core/flutter-small-json/issues

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.5 — 2027-01-01
+
+- Updated the license year to 2027
+
 ## 1.0.4 — 2026-09-12
 
 - Added the `vibe_check` dev dependency (`^1.0.1`) and switched static analysis
